@@ -1,0 +1,252 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparte tu Código</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>CodeShare 🚀</h1>
+        <p>Un lugar para que los desarrolladores compartan su código.</p>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="code-input-container">
+                <h2>Crea una nueva publicación</h2>
+                <input type="text" id="code-title" placeholder="Título del snippet..." required>
+                <select id="language-select">
+                    <option value="javascript">JavaScript</option>
+                    <option value="python">Python</option>
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="csharp">C#</option>
+                </select>
+                <textarea id="code-input" rows="10" placeholder="Pega tu código aquí..."></textarea>
+                <button id="share-btn">Compartir Código</button>
+            </div>
+
+            <hr>
+
+            <div class="code-display-container">
+                <h2>Snippets Recientes</h2>
+                <div id="code-feed">
+                    </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 CodeShare - Creado para la comunidad.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+<style>:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #34495e;
+    --font-color: #ecf0f1;
+    --accent-color: #3498db;
+    --bg-color: #1e1e1e;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--font-color);
+    margin: 0;
+    line-height: 1.6;
+}
+
+header {
+    background-color: var(--primary-color);
+    padding: 2rem;
+    text-align: center;
+    border-bottom: 3px solid var(--accent-color);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+main .container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.code-input-container {
+    background-color: var(--secondary-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+h2 {
+    border-bottom: 2px solid var(--accent-color);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+input[type="text"],
+textarea,
+select {
+    width: 100%;
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    border-radius: 4px;
+    border: none;
+    background-color: var(--primary-color);
+    color: var(--font-color);
+    font-family: 'Courier New', Courier, monospace;
+    box-sizing: border-box; /* Asegura que el padding no afecte el ancho total */
+}
+
+button {
+    display: block;
+    width: 100%;
+    padding: 0.8rem;
+    background-color: var(--accent-color);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #2980b9;
+}
+
+hr {
+    border: 0;
+    height: 1px;
+    background: #3a536b;
+    margin: 3rem 0;
+}
+
+.code-snippet {
+    background-color: var(--secondary-color);
+    border: 1px solid #3a536b;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.snippet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--primary-color);
+    padding: 0.5rem 1rem;
+}
+
+.snippet-header h3 {
+    margin: 0;
+}
+
+.snippet-header .language {
+    font-style: italic;
+    opacity: 0.8;
+}
+
+.code-snippet pre {
+    background-color: #1e1e1e;
+    color: #d4d4d4;
+    padding: 1rem;
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    position: relative;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #555;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.code-snippet pre:hover .copy-btn {
+    opacity: 1;
+}
+
+footer {
+    text-align: center;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    background-color: var(--primary-color);
+    font-size: 0.9rem;
+}
+</style><script>document.addEventListener('DOMContentLoaded', () => {
+    const shareBtn = document.getElementById('share-btn');
+    const codeInput = document.getElementById('code-input');
+    const codeTitle = document.getElementById('code-title');
+    const languageSelect = document.getElementById('language-select');
+    const codeFeed = document.getElementById('code-feed');
+
+    shareBtn.addEventListener('click', () => {
+        const title = codeTitle.value.trim();
+        const code = codeInput.value.trim();
+        const language = languageSelect.value;
+
+        if (title === '' || code === '') {
+            alert('Por favor, completa el título y el código.');
+            return;
+        }
+
+        addSnippetToFeed(title, code, language);
+
+        // Limpiar los campos después de publicar
+        codeTitle.value = '';
+        codeInput.value = '';
+    });
+
+    function addSnippetToFeed(title, code, language) {
+        const snippetElement = document.createElement('div');
+        snippetElement.classList.add('code-snippet');
+
+        // Escapar HTML para evitar problemas de seguridad
+        const escapedCode = code.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        snippetElement.innerHTML = `
+            <div class="snippet-header">
+                <h3>${title}</h3>
+                <span class="language">${language}</span>
+            </div>
+            <pre><code>${escapedCode}</code><button class="copy-btn">Copiar</button></pre>
+        `;
+
+        // Inserta el nuevo snippet al principio del feed
+        codeFeed.insertBefore(snippetElement, codeFeed.firstChild);
+
+        // Funcionalidad del botón de copiar
+        const copyBtn = snippetElement.querySelector('.copy-btn');
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(code).then(() => {
+                copyBtn.textContent = '¡Copiado!';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copiar';
+                }, 2000);
+            }).catch(err => {
+                console.error('Error al copiar el código: ', err);
+                alert('No se pudo copiar el código.');
+            });
+        });
+    }
+});
+</script>
